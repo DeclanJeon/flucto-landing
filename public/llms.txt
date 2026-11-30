@@ -6,7 +6,7 @@
 
 - Product: Flucto — desktop downloader + CLI for reference media collection
 - Vendor: independent project, source available at https://github.com/DeclanJeon/flucto
-- Latest stable release: v1.25.2 (GitHub Releases: Windows NSIS, macOS universal DMG, Linux AppImage, cross-platform CLI ZIP)
+- Latest stable release: v1.26.0 (GitHub Releases: Windows NSIS, macOS universal DMG, Linux AppImage, cross-platform CLI ZIP)
 - Registered search sites: YouTube, X/Twitter, Reddit, Bilibili, Dailymotion, Niconico, OK.ru, VK Video, Instagram, Threads, TikTok, Vimeo
 - Search attribution: results carry `native` or `index` method labels; partial site failures keep remaining results
 - Chrome requirement: X, Instagram, TikTok, Vimeo search; OK.ru/Threads browser search; all public-index paths use local Chrome or FLUCTO_CHROME_PATH with anonymous temporary contexts
