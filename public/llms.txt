@@ -6,10 +6,11 @@
 
 - Product: Flucto — desktop downloader + CLI for reference media collection
 - Vendor: independent project, source available at https://github.com/DeclanJeon/flucto
-- Latest stable release: v1.18.0 (GitHub Releases: Windows NSIS, macOS universal DMG, Linux AppImage, cross-platform CLI ZIP)
+- Latest stable release: v1.25.2 (GitHub Releases: Windows NSIS, macOS universal DMG, Linux AppImage, cross-platform CLI ZIP)
 - Registered search sites: YouTube, X/Twitter, Reddit, Bilibili, Dailymotion, Niconico, OK.ru, VK Video, Instagram, Threads, TikTok, Vimeo
 - Search attribution: results carry `native` or `index` method labels; partial site failures keep remaining results
 - Chrome requirement: X, Instagram, TikTok, Vimeo search; OK.ru/Threads browser search; all public-index paths use local Chrome or FLUCTO_CHROME_PATH with anonymous temporary contexts
+- X keyword search: anonymous search returns @handle timelines and index hits, the f=video keyword search needs an opt-in session (desktop "Sign in to X" in an isolated window, CLI --x-cookies, or an X API v2 token); session file mode 0600, path only in settings, expiry shown in the panel
 - Captions: caption-based Markdown only — no embedded Whisper/STT; unavailable captions are reported, not synthesized
 - Media downloads/extraction require the user to clear rights; no CAPTCHA solving, region bypass, or private/paid content access
 - CLI bootstrap (Flucto-<version>-cli-setup.zip) installs a private Node.js 24 runtime + yt-dlp + FFmpeg; no admin rights or preinstalled Node needed

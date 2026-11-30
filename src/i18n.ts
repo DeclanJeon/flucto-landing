@@ -169,12 +169,16 @@ export const dict: Record<Lang, Dict> = {
         a: 'Markdown 변환은 자막 기반이다. yt-dlp가 자막을 제공하지 않으면 Flucto는 없다고 보고한다 — Whisper 같은 음성인식 폴백은 없다. fl l로 언어 목록을 먼저 확인할 수 있다.',
       },
       {
+        q: 'X 키워드 검색은 로그인이 필요하다',
+        a: '익명으로도 @계정 공개 타임라인과 공개 인덱스 결과는 받지만, X의 f=video 검색은 로그인 세션을 요구한다. 데스크톱은 Sign in to X로 전용 격리 창에서 로그인해 세션을 저장하고, 만료되면 패널이 재로그인을 안내한다. 계정 제한 위험이 있어 전용 계정을 권한다.',
+      },
+      {
         q: '모든 영상의 다운로드를 보장하지 않는다',
         a: '검색 가능한 영상도 삭제·비공개·DRM·지역 제한이면 다운로드는 실패한다. 본인의 승인된 세션이 필요한 자료는 --cookies 또는 --cookies-from-browser를 쓴다. CAPTCHA 우회나 지역 제한 우회는 하지 않는다.',
       },
       {
         q: '검색은 로컬 Chrome이 필요한 경우가 있다',
-        a: 'X·Instagram·TikTok·Vimeo 검색, OK.ru·Threads 브라우저 검색과 공개 인덱스 검색 경로는 로컬 Google Chrome(또는 FLUCTO_CHROME_PATH)이 필요하다. 다른 사이트도 Chrome 기반 폴백을 쓸 수 있다. 컨텍스트는 임시·익명이며 로그인 프로필을 읽지 않는다.',
+        a: 'X·Instagram·TikTok·Vimeo 검색, OK.ru·Threads 브라우저 검색과 공개 인덱스 검색 경로는 로컬 Google Chrome(또는 FLUCTO_CHROME_PATH)이 필요하다. 다른 사이트도 Chrome 기반 폴백을 쓸 수 있다. 컨텍스트는 임시·익명이며 로그인 프로필을 읽지 않는다. X 키워드 검색만 선택적으로 세션을 쓰는데, 그 세션은 Flucto 전용 격리 창에서 로그인해 별도 파일로 저장하고 패널에 만료일과 Clear가 표시된다.',
       },
       {
         q: '인터넷이 필요하다',
@@ -281,12 +285,16 @@ export const dict: Record<Lang, Dict> = {
         a: 'Markdown conversion is caption-based. If yt-dlp exposes no captions, Flucto reports the transcript unavailable — no Whisper or speech-to-text fallback. Check first with fl l.',
       },
       {
+        q: 'X keyword search needs a login',
+        a: 'Anonymous search still returns @handle public timelines and index hits, but X\'s f=video search needs a session. The desktop app signs in through an isolated window, stores that session separately, and prompts for a new login once it expires. Use a dedicated account: the risk lands on the account.',
+      },
+      {
         q: 'It cannot promise every video downloads',
         a: 'A searchable video can still be deleted, private, DRM-protected, or region-locked at download time. Media that needs your own authorized session uses --cookies or --cookies-from-browser. No CAPTCHA solving, no regional bypass.',
       },
       {
         q: 'Some searches need local Chrome',
-        a: 'Search on X, Instagram, TikTok, and Vimeo, browser search on OK.ru and Threads, and public-index paths need local Google Chrome (or FLUCTO_CHROME_PATH). Other sites may use Chrome-based fallbacks. Contexts are temporary and anonymous; your logged-in profile is not read.',
+        a: 'Search on X, Instagram, TikTok, and Vimeo, browser search on OK.ru and Threads, and public-index paths need local Google Chrome (or FLUCTO_CHROME_PATH). Other sites may use Chrome-based fallbacks. Contexts are temporary and anonymous; your logged-in profile is not read. X keyword search alone can use an opt-in session, created in Flucto\'s own isolated window and stored as a separate file whose expiry and Clear control live in the panel.',
       },
       {
         q: 'It needs the internet',

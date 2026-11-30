@@ -70,6 +70,18 @@ const ko: DocSection[] = [
     ],
   },
   {
+    id: 'x-session',
+    title: 'X 세션 (로그인 검색)',
+    blocks: [
+      { type: 'p', text: '**X / Twitter는 세션이 있을 때만 키워드 검색이 제대로 된다.** 로그인 없이도 `@계정` 공개 타임라인과 공개 인덱스 결과를 받지만, `f=video` 키워드 검색은 로그인 세션이 필요하다. 세션을 켜면 Flucto는 API 토큰 → 사용자 세션 → 공개 인덱스 순으로 시도하고, 결과에 `native-auth`·`api`·`web-index` 중 어느 경로였는지 표시한다.' },
+      commandBlock(['# 저장해 둔 쿠키 파일로 X 키워드 검색', 'flucto search "커피" --platform twitter --x-cookies ~/x-session.cookies.txt', '', '# 익명 (@계정 타임라인 + 공개 인덱스)', 'flucto search "@seoyun_infu" --platform twitter', '', '# 세션 파일 점검 (값은 출력하지 않고 개수·만료만)', 'flucto doctor --x-cookies ~/x-session.cookies.txt']),
+      { type: 'p', text: '데스크톱은 **Search videos → X / Twitter**에서 세션을 관리한다. **Sign in to X**는 Flucto 전용 격리 브라우저 창을 열어 로그인을 받고, 별도 프로필에 세션을 저장한다 — 평소 쓰는 브라우저 프로필과 OS 키체인은 읽지 않는다. 이미 내보낸 Netscape 형식 `cookies.txt`가 있으면 **Use cookies.txt**로 지정할 수 있다. 세션 줄에는 파일 이름과 함께 `signed in · renew by <날짜>` 또는 `session expired — sign in again`이 표시되고, **Clear**를 누르면 파일이 삭제된다.' },
+      { type: 'p', text: '저장 위치는 사용자별 단일 파일이며 권한은 0600이다. 설정에는 경로만 기록되고 쿠키 값은 로그·IPC·JSON 어디에도 남지 않는다. Windows `%APPDATA%\\Flucto\\x-session.cookies.txt` · macOS `~/Library/Application Support/Flucto/x-session.cookies.txt` · Linux `~/.config/Flucto/x-session.cookies.txt`.' },
+      { type: 'p', text: '세션 대신 X API v2를 쓰려면 bearer 토큰을 패널의 토큰 필드에 저장하거나 `FLUCTO_X_API_TOKEN`을 설정한다(환경 변수가 우선). 한 게시물에 영상이 여러 개면 CLI에서 `--x-items 1,2`로 위치를 골라 받는다(최대 4개).' },
+      { type: 'p', text: 'X는 자동 수집을 제한하므로 짧은 시간에 반복 검색하면 일시적으로 빈 결과가 나올 수 있다. 계정 제한 위험이 있으니 **전용 계정** 사용을 권한다. 우회·자동 로그인은 하지 않는다.' },
+    ],
+  },
+  {
     id: 'options',
     title: '글로벌 옵션',
     blocks: [
@@ -159,6 +171,7 @@ const ko: DocSection[] = [
       { type: 'p', text: 'CLI와 같은 TypeScript 엔진을 GUI로 감싼 것이다. 배치 큐, 포맷 프리셋, 다운로드 히스토리, 12개 사이트 통합 검색, 자막→Markdown 패널을 제공하며 Windows·macOS·Linux 인스톨러는 GitHub Releases에 있다.' },
       { type: 'list', items: [
         '통합 검색 — 사이트별 결과 개수·native/index 출처·실제 오류를 Search sources에서 확인',
+        'X 세션 — Sign in to X(전용 격리 창)로 키워드 검색, 만료일 표시와 Clear 지원',
         '고급 네트워크 설정 — cookies.txt/프록시를 UI에서 지정 (CLI의 --cookies와 동일 엔진)',
         'yt-dlp 자동 갱신 — 공식 nightly 채널을 추적해 추출기가 최신 상태를 유지한다',
         '앱 업데이트 — Windows/Linux는 electron-updater; 미서명 macOS는 검증된 DMG를 받아 수동 교체',
@@ -175,6 +188,8 @@ const ko: DocSection[] = [
         ['TRANSCRIPT_UNAVAILABLE', '해당 영상에 자막이 없다. `fl l URL -j` 로 확인'],
         ['yt-dlp 추출 실패', '`fl s -j` 로 yt-dlp를 최신본으로 갱신 — YouTube 변화 대응은 대부분 여기서 끝난다'],
         ['ffmpeg 관련 오류', '자막 작업은 ffmpeg가 불필요하다. 다운로드가 필요하면 `fl s -j`'],
+        ['X 검색이 0건', '세션이 없거나 만료됐다. Search videos → Sign in to X 후 다시 검색한다. 짧은 시간에 반복하면 X가 잠시 막을 수 있다'],
+        ['앱이 시작하자마자 종료', '번들 yt-dlp/ffmpeg를 찾지 못한 경우다. OS에 맞는 인스톨러로 다시 설치하거나 `flucto setup` 실행'],
         ['설치 후 명령을 못 찾음', '새 셸을 연다. 그래도 안 되면 설치 prefix의 bin을 PATH에 추가 — PowerShell에서는 `fl` 대신 `flucto`/`fl.cmd` 사용'],
       ] },
     ],
@@ -227,6 +242,18 @@ const en: DocSection[] = [
       commandBlock(['flucto search "nature" --limit 20 --json', 'flucto search "nature" --platform youtube --json', 'flucto search "初音ミク" --platform nicovideo --json']),
       { type: 'p', text: 'Results identify their source and `native`/`index` method. Partial failures retain other results; partial failure and empty searches exit 0, while total failure returns `error` and exits 4. The desktop Search videos default is All sites (integrated).' },
       { type: 'p', text: 'Search on X, Instagram, TikTok, and Vimeo, browser search on OK.ru and Threads, and every public-index path require local Google Chrome (or `FLUCTO_CHROME_PATH`). Bilibili, VK Video, and other providers also use Chrome-based fallbacks when native search is restricted. Contexts are temporary and anonymous; your logged-in profile is not read. No CAPTCHA, region, paid-content, or private-content bypass. A searchable video may still be deleted, private, or region-locked when downloaded.' },
+    ],
+  },
+  {
+    id: 'x-session',
+    title: 'X sessions (signed-in search)',
+    blocks: [
+      { type: 'p', text: '**X / Twitter keyword search needs a session to work properly.** Without one you still get `@handle` public timelines and index hits, but the `f=video` keyword search requires a login. With a session, Flucto tries the API token, then your session, then the public index, and labels the result `native-auth`, `api`, or `web-index`.' },
+      commandBlock(['# X keyword search with a saved cookie file', 'flucto search "coffee" --platform twitter --x-cookies ~/x-session.cookies.txt', '', '# Anonymous (@handle timeline + public index)', 'flucto search "@seoyun_infu" --platform twitter', '', '# Inspect the session file (counts and expiry only, never values)', 'flucto doctor --x-cookies ~/x-session.cookies.txt']),
+      { type: 'p', text: 'In the desktop app, manage it from **Search videos → X / Twitter**. **Sign in to X** opens an isolated Flucto browser window, waits for the login, and stores the session in its own profile — your everyday browser profile and the OS keychain are never read. If you already exported a Netscape `cookies.txt`, point **Use cookies.txt** at it. The session row shows the file name plus `signed in · renew by <date>` or `session expired — sign in again`, and **Clear** deletes it.' },
+      { type: 'p', text: 'The session is one file per user with mode 0600. Settings keep only the path; cookie values never reach logs, IPC payloads, or JSON output. Windows `%APPDATA%\\Flucto\\x-session.cookies.txt` · macOS `~/Library/Application Support/Flucto/x-session.cookies.txt` · Linux `~/.config/Flucto/x-session.cookies.txt`.' },
+      { type: 'p', text: 'Prefer the X API v2? Save a bearer token in the panel or set `FLUCTO_X_API_TOKEN` (the environment wins). When a post holds several videos, the CLI selects them with `--x-items 1,2` (up to four).' },
+      { type: 'p', text: 'X limits automated collection, so repeated searches in a short window can come back empty for a while. Use a dedicated account: the account carries the risk. Flucto does no bypass and no automatic sign-in.' },
     ],
   },
   {
@@ -319,6 +346,7 @@ const en: DocSection[] = [
       { type: 'p', text: 'The same TypeScript engine behind a GUI: batch queue, format presets, download history, integrated search across 12 sites, and a captions→Markdown panel. Installers for Windows, macOS and Linux live on GitHub Releases.' },
       { type: 'list', items: [
         'Integrated search — per-site counts, native/index attribution, and real errors under Search sources',
+        'X session — Sign in to X (dedicated isolated window) for keyword search, with expiry status and Clear',
         'Advanced network settings — cookies.txt/proxy from the UI (same engine as --cookies)',
         'yt-dlp auto-refresh — follows the official nightly channel so extractors stay current',
         'App updates — electron-updater on Windows/Linux; unsigned macOS downloads a verified DMG for manual replacement',
@@ -335,6 +363,8 @@ const en: DocSection[] = [
         ['TRANSCRIPT_UNAVAILABLE', 'This media has no captions. Check with `fl l URL -j`'],
         ['yt-dlp extraction failures', '`fl s -j` refreshes yt-dlp — most YouTube breakage ends here'],
         ['ffmpeg errors', 'Transcripts do not need ffmpeg. Downloads do — `fl s -j`'],
+        ['X search returns nothing', 'No session, or it expired. Use Search videos → Sign in to X and retry; repeated searches can make X throttle for a while'],
+        ['app exits right after launch', 'The bundled yt-dlp/ffmpeg were not found — reinstall with the build for your OS, or run `flucto setup`'],
         ['command not found after install', 'Open a new shell. Still missing? Add the install prefix\'s bin dir to PATH — in PowerShell use `flucto`/`fl.cmd`, not `fl`'],
       ] },
     ],
