@@ -1,0 +1,15 @@
+# Normalize line endings to LF in the repository and in the working tree.
+# Without this, an editor saving files as CRLF shows every file as modified
+# (5k+ lines of churn) even though nothing actually changed.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.mp4 binary
+*.zip binary

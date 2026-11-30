@@ -75,7 +75,10 @@ jobs:
             fi
             echo '---deployed---'
             cat /var/www/flucto.ponslink.com/version.json
-            curl -sL https://flucto.ponslink.com/version.json | head -n 5
+            # Cache-buster: a bare /version.json can come back from the edge
+            # (the zone caches every GET for 1h), which made CI "verify" the
+            # previous release. The query string forces a fresh read.
+            curl -sL "https://flucto.ponslink.com/version.json?cb=$(date +%s)" | head -n 5
           "
 
       - name: Purge Cloudflare cache

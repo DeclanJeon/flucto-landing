@@ -307,7 +307,11 @@ export default function App({
   })()
 
   useEffect(() => {
-    fetch('/version.json')
+    // The zone-wide "cache everything" rule caches /version.json at the edge and
+    // ignores the origin's no-store header, so a plain fetch can keep reporting
+    // the previous release after a deploy. A unique query string is a distinct
+    // cache key, so this always reaches the origin.
+    fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (d?.version) setVersion(d.version) })
       .catch(() => {})
