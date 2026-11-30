@@ -45,6 +45,26 @@ State: **READY TO DEPLOY** — branch `feat/creator-demo-homepage`: AI-video-cre
    editor saving CRLF used to report all 24 files as modified (5.2k lines of whitespace-only
    diff, `git diff -w` empty); the working tree is clean again.
 
+## What's finished (2026-12-01, later)
+
+**The limitations section no longer disappears.** `framer-motion`'s `initial` state
+(`opacity:0; transform:translateY(28px)`) is baked into the prerendered HTML for the seven
+"honest edges" cards. A visitor whose system asks for reduced motion gets `initial` dropped
+client-side — but React leaves the server's inline style in place, so the cards stayed at
+opacity 0 forever and the section looked empty. Confirmed by loading the live page in a
+reduced-motion browser: all seven cards computed `opacity: 0` while sitting in the viewport.
+
+Fix = `src/index.css`: `.reveal-safe .card` is forced to `opacity:1; transform:none` under
+`@media (prefers-reduced-motion: reduce)` and `@media (scripting: none)`; the grid in
+`src/App.tsx` now carries the `reveal-safe` class. Verified both paths in Chrome — reduced
+motion: 7/7 visible; normal motion in a visible tab: 0 → 1 on scroll (the seventh card,
+below the fold, still waits for its own entrance).
+
+Note for future QA: IntersectionObserver never fires in a hidden/headless tab
+(`document.visibilityState === "hidden"`), so `whileInView` animations cannot be verified
+there — use a headed window (`BROWSER_AGENT_HOME=/tmp/ba-headed CHROME_HEADLESS=0 agbrowse
+start --port 9225`) or you will "reproduce" a bug that does not exist.
+
 ## How to resume
 
 ## How to resume

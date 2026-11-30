@@ -697,7 +697,7 @@ export default function App({
       <section className="hairline relative z-10 mx-auto max-w-6xl px-5 py-20">
         <p className="eyebrow">{t.limitsKicker}</p>
         <h2 className="display mt-4 text-[clamp(2rem,5vw,3.6rem)]">{t.limitsTitle}</h2>
-        <div className="mt-10 grid gap-3 md:grid-cols-2">
+        <div className="reveal-safe mt-10 grid gap-3 md:grid-cols-2">
           {t.limits.map((item, i) => (
             <motion.div key={i} {...motionProps(i * 0.05)} className="card card-sheen p-5" onMouseMove={sheen}>
               <h3 className="text-sm font-semibold text-white/90">{item.q}</h3>

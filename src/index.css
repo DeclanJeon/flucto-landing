@@ -120,6 +120,17 @@ body{
   .grain,.aurora::before,.aurora::after,.marquee-track{animation:none !important}
   html{scroll-behavior:auto}
 }
+/* Framer Motion writes its `initial` state (opacity:0) into the prerendered HTML at
+   build time. A visitor who asks for reduced motion gets the props dropped on the
+   client, but React leaves the server's inline style in place — so the reveal cards
+   stayed invisible and the section looked empty. Same for visitors without JS.
+   Force the authored visible state in both cases. */
+@media (prefers-reduced-motion: reduce){
+  .reveal-safe .card{opacity:1 !important;transform:none !important}
+}
+@media (scripting: none){
+  .reveal-safe .card{opacity:1 !important;transform:none !important}
+}
 
 /* ---------- misc ---------- */
 .num-tab{font-variant-numeric:tabular-nums}
