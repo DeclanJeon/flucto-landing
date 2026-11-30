@@ -28,19 +28,24 @@ State: **READY TO DEPLOY** — branch `feat/creator-demo-homepage`: AI-video-cre
 
 ## What's finished (2026-12-01)
 
-1. **`/version.json` no longer goes stale** — the zone caches every GET for 1h at the edge
-   and ignored the origin's `no-store`, so the landing kept reporting the previous release
-   (showed 1.25.2 after the 1.26.0 deploy). Two fixes:
-   - `src/App.tsx` fetches `/version.json?t=<Date.now()>` with `cache: 'no-store'` — a unique
-     query is a distinct cache key, so it always reaches the origin.
-   - Zone cache rule (id `410edacdd5f047ac886cb25d8a20c12c`, zone `ponslink.com`,
-     phase `http_request_cache_settings`): bypass cache for
-     `http.host eq "flucto.ponslink.com" and http.request.uri.path eq "/version.json"`.
-     Backup of the ruleset before the change: `/tmp/cf-backup/ponlink-cache-rules-before.json`.
-2. **CRLF churn stopped** — `.gitattributes` (`* text=auto eol=lf`, binary list) so an editor
-   saving CRLF no longer reports all 24 files as modified.
-3. **CI verification** now curls `/version.json?cb=$(date +%s)`; the bare URL could print the
-   previous release and look like a failed deploy.
+1. **`/version.json` no longer goes stale in the UI** — the zone caches every GET for 1h at
+   the edge (`cache_level=aggressive`, edge TTL 3600) and ignores the origin's `no-store`, so
+   the landing kept reporting the previous release (showed 1.25.2 after the v1.26.0 deploy
+   while the origin already served 1.26.0).
+   - `src/App.tsx` now fetches `/version.json?t=<Date.now()>` with `cache: 'no-store'` — a
+     unique query string is a distinct cache key, so it always reaches the origin. Verified
+     live: bundle `app-s8aP4oQB.js` carries the buster and the page shows 1.26.0.
+   - CI verification curls `/version.json?cb=$(date +%s)` for the same reason.
+   - **Zone cache rules do not work on this zone** — two candidate rules (bypass
+     `/version.json`, 60s HTML TTL) were accepted by the API (ruleset versions 2–6) yet the
+     edge kept answering `cf-cache-status: HIT` with `age` past the configured TTL, for both
+     the bare path and a fixed query string. Reverted to the original single rule (ruleset
+     version 7) so the zone is exactly as it was. Evidence run 2026-12-01.
+2. **CRLF churn stopped** — added `.gitattributes` (`* text=auto eol=lf` + binary list). An
+   editor saving CRLF used to report all 24 files as modified (5.2k lines of whitespace-only
+   diff, `git diff -w` empty); the working tree is clean again.
+
+## How to resume
 
 ## How to resume
 ```bash
@@ -55,16 +60,23 @@ git push              # → CI auto-deploys to flucto.ponslink.com
 
 ## Gotchas
 - **`NODE_ENV=production` is exported in the local shell** — plain `npm install` / `npm ci` silently skips devDependencies (vite, tailwind, typescript...) and the build fails with confusing ENOENT errors. Always prefix with `NODE_ENV=development`.
-- **Cloudflare caches every GET for 1h** (zone rule on `ponslink.com`). `/version.json` got its
-  own bypass rule on 2026-12-01, but HTML pages still rely on the purge step in deploy.yml —
-  and that step **has never run**: `CF_ZONE_ID` / `CF_API_TOKEN` are not set as repo secrets
-  (confirmed in run 46522958765: "skipping purge"). Until they exist, a deploy can serve the
-  previous HTML for up to an hour. Verify with a cache-buster:
+- **Cloudflare caches every GET for 1h at the edge** (`cache_level=aggressive`). `/version.json`
+  avoids this because the app and CI append a unique query string; a bare
+  `curl https://flucto.ponslink.com/version.json` can still print the previous release until
+  the edge TTL expires — that is the cache, not a failed deploy.
+- **HTML is also edge-cached for 1h and the purge step has never run**: `CF_ZONE_ID` /
+  `CF_API_TOKEN` are not repo secrets (confirmed in run 46522958765 and 46529099689 —
+  "skipping purge"). So a deploy can serve the previous HTML for up to an hour unless you
+  purge by hand (`cf cache purge -z ponslink.com --body '{"hosts":["flucto.ponslink.com"]}'`).
+  Verify a deploy with a cache-buster:
   `curl -s "https://flucto.ponslink.com/?nocache=$(date +%s)" | grep build-stamp`.
 - **nginx on the origin** was also observed serving stale fds after scp in one deploy; the deploy step already defends (wipe before scp, `touch` after scp, `sudo -n nginx -s reload`).
 - Live sanity check: `curl -s 'https://flucto.ponslink.com/?nocache=1' | grep build-stamp` and `/version.json`'s `builtAt` should both be from the latest deploy.
 - If the host's nginx config ever gains `try_files ... $uri.html`, the flat mirrors in `dist/` are already in place.
 
 ## Not done / possible next
+- **Add `CF_ZONE_ID` + `CF_API_TOKEN` repo secrets** (token needs Zone.Cache Purge on
+  `ponslink.com`). This is the only thing that makes a deploy visible immediately instead of
+  up to an hour later, and the purge step in `deploy.yml` is already written for it.
 - SEO/SSR is done for the four pages; if more routes are added, add them to `src/main.tsx` routes + `scripts/postbuild.mjs` targets + README table.
 - The `flucto` product repo still has an operational task pending: NPM_TOKEN secret verification for the npm publish pipeline (see `flucto/docs/work-orders-2026-08.md`).
